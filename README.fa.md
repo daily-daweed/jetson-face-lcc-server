@@ -12,6 +12,12 @@
 [![Backend: FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688.svg)](#معماری-سیستم)
 [![Edge Pipeline: DeepStream](https://img.shields.io/badge/Edge-DeepStream%20Pipeline-76B900.svg)](https://github.com/daily-daweed/jetson-deepstream-face-pipeline)
 
+<br />
+
+<img src="assets/dashboard_showcase.png" alt="نمایش یکپارچه بخش‌های مختلف وب‌داشبورد LCC" width="840" />
+
+*نمایش ترکیبی ۴ بخش کلیدی رابط کاربری وب: **داشبورد مانیتورینگ زنده و هشدارها**، **توپولوژی و تله‌متری ناوگان لبه**، **مدیریت پرسنل و لیست‌های مراقبت**، و **مرکز گزارش‌های تحلیلی و خروجی اکسل**.*
+
 </div>
 
 ---

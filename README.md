@@ -10,6 +10,12 @@
 [![Backend: FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688.svg)](#system-architecture)
 [![Edge Pipeline: DeepStream](https://img.shields.io/badge/Edge-DeepStream%20Pipeline-76B900.svg)](https://github.com/daily-daweed/jetson-deepstream-face-pipeline)
 
+<br />
+
+<img src="assets/dashboard_showcase.png" alt="Jetson Face LCC Server 2x2 Dashboard Showcase" width="840" />
+
+*Composite 2×2 capture of the live web UI: **Live Command Dashboard** (real-time alerts & snapshots), **Edge Fleet & Topology**, **Personnel & Watchlists**, and **Analytics & Excel Reports**.*
+
 </div>
 
 ---
