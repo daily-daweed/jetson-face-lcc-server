@@ -25,7 +25,7 @@
 - [System Architecture](#system-architecture)
 - [Core Capabilities & Modules](#core-capabilities--modules)
 - [Project Structure](#project-structure)
-- [Quick Start & Traffic Simulator](#quick-start--traffic-simulator)
+- [Quick Start](#quick-start)
 - [Configuration & Environment Variables](#configuration--environment-variables)
 - [Modular Ecosystem](#modular-ecosystem)
 - [Contributions, Issues & Feedback](#-contributions-issues--feedback)
@@ -52,7 +52,6 @@ flowchart LR
     DB --> CLUSTER["clustering_service.py (FAISS Unknown Clustering)"]
     DB --> REPORT["report_service.py (Excel / Pandas Analytics)"]
     SYNC["edge_sync_service.py & gallery_sync_service.py"] <-->|"Gallery Sync & Pending Queue"| EDGE
-    SIM["simulate_traffic.py (Synthetic Burst Tester)"] -.->|"Optional Test Traffic (:9000)"| TCP
 ```
 
 ---
@@ -83,7 +82,6 @@ flowchart LR
 jetson-face-lcc-server/
 ├── run.py                          # Portable launcher (works regardless of repo folder name)
 ├── run_lcc.sh                      # Shell startup script (:8000 Web / :9000 TCP)
-├── simulate_traffic.py             # Synthetic multi-scenario TCP traffic & snapshot tester
 ├── requirements.txt
 ├── LICENSE
 ├── app/
@@ -96,12 +94,11 @@ jetson-face-lcc-server/
 │   ├── services/                   # TCP ingest, clustering, rule engine, edge sync, Excel reports
 │   ├── templates/                  # Offline-ready HTML UI (Tailwind + Alpine.js + Chart.js)
 │   └── static/                     # Local CSS, JS & vendored frontend libraries
-└── tests/                          # Phase 1–5 integration test scripts
 ```
 
 ---
 
-## Quick Start & Traffic Simulator
+## Quick Start
 
 ### 1. Clone & Install Dependencies
 ```bash
@@ -126,12 +123,6 @@ python3 run.py
 * **Web Dashboard:** `http://127.0.0.1:8000` *(Default dev seed credentials: `admin` / `admin123` and `operator` / `operator123` — change immediately in production!)*
 * **Swagger API Docs:** `http://127.0.0.1:8000/docs`
 * **Edge TCP Ingest Port:** `0.0.0.0:9000`
-
-### 3. Test Live Dashboard Without Edge Hardware
-With the server running, inject synthetic KNOWN / UNKNOWN / SPOOF events with generated frames to preview live WebSocket alerts:
-```bash
-python3 simulate_traffic.py
-```
 
 ---
 
