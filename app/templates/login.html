@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}ورود به سامانه مانیتورینگ مرکزی LCC{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ==========================================================================
+       LCC Tactical-Modern Design System (Synced with Command Suite)
+       ========================================================================== */
+    :root {
+        --lcc-bg: #E7E9EF;
+        --lcc-surface: #F3F5F9;
+        --lcc-card: #FFFFFF;
+        --lcc-card-hover: #F5F7FC;
+        --lcc-border: rgba(23, 37, 68, 0.12);
+        --lcc-border-strong: rgba(23, 37, 68, 0.24);
+        --lcc-text: #15161A;
+        --lcc-muted: #646E7E;
+        --lcc-lavender: #9D8FF2;
+        --lcc-lavender-soft: rgba(157, 143, 242, 0.14);
+        --lcc-mint: #10B981;
+        --lcc-coral: #E6864C;
+    }
+
+    html.dark {
+        --lcc-bg: #090B10;
+        --lcc-surface: #10141F;
+        --lcc-card: #172033;
+        --lcc-card-hover: #1E2A44;
+        --lcc-border: rgba(148, 173, 214, 0.15);
+        --lcc-border-strong: rgba(181, 168, 245, 0.36);
+        --lcc-text: #F2F4F8;
+        --lcc-muted: #93A0B8;
+        --lcc-lavender: #B5A8F5;
+        --lcc-lavender-soft: rgba(181, 168, 245, 0.16);
+        --lcc-mint: #6EE7B7;
+        --lcc-coral: #E6864C;
+    }
+
+    .lcc-canvas {
+        background-color: var(--lcc-bg);
+        color: var(--lcc-text);
+        background-image: radial-gradient(rgba(128, 136, 150, 0.12) 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
+
+    .lcc-panel {
+        background-color: var(--lcc-surface);
+        border: 1px solid var(--lcc-border);
+        box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.18);
+    }
+
+    html.dark .lcc-panel {
+        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(165, 190, 235, 0.07);
+    }
+
+    .lcc-card {
+        background-color: var(--lcc-card);
+        border: 1px solid var(--lcc-border);
+    }
+
+    .chamfer-stage { border-radius: 24px 8px 24px 8px; }
+    .chamfer-card { border-radius: 16px 5px 16px 5px; }
+
+    .chamfer-cut {
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    .chamfer-cut-sm {
+        clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    }
+
+    .hatch-subtle {
+        background-image: repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 6px,
+            rgba(181, 168, 245, 0.05) 6px,
+            rgba(181, 168, 245, 0.05) 10px
+        );
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col items-center justify-center p-4 lcc-canvas relative transition-colors duration-300 select-none"
+     x-data="{
+         isDark: true,
+         showPassword: false,
+         username: 'admin',
+         password: 'admin123',
+         loading: false,
+         errorMsg: '',
+         init() {
+             const savedTheme = localStorage.getItem('lcc_theme');
+             this.isDark = savedTheme ? (savedTheme === 'dark') : document.documentElement.classList.contains('dark');
+             if (this.isDark) document.documentElement.classList.add('dark');
+             else document.documentElement.classList.remove('dark');
+         },
+         toggleTheme() {
+             this.isDark = !this.isDark;
+             if (this.isDark) {
+                 document.documentElement.classList.add('dark');
+                 localStorage.setItem('lcc_theme', 'dark');
+             } else {
+                 document.documentElement.classList.remove('dark');
+                 localStorage.setItem('lcc_theme', 'light');
+             }
+         },
+         async doLogin() {
+             this.loading = true;
+             this.errorMsg = '';
+             try {
+                 const res = await fetch('/api/v1/auth/login', {
+                     method: 'POST',
+                     headers: {'Content-Type': 'application/json'},
+                     body: JSON.stringify({username: this.username, password: this.password})
+                 });
+                 const data = await res.json();
+                 if (!res.ok) {
+                     this.errorMsg = data.detail || 'نام کاربری یا رمز عبور اشتباه است';
+                     return;
+                 }
+                 localStorage.setItem('lcc_token', data.access_token);
+                 localStorage.setItem('lcc_user', JSON.stringify(data.user));
+                 document.cookie = `access_token=${data.access_token}; path=/; max-age=86400; SameSite=Lax`;
+                 window.location.href = '/dashboard';
+             } catch (err) {
+                 this.errorMsg = 'خطا در برقراری ارتباط با سرور مرکزی';
+             } finally {
+                 this.loading = false;
+             }
+         }
+     }">
+
+    <!-- دکمه تغییر تم در گوشه بالا چپ -->
+    <button @click="toggleTheme()"
+            class="fixed top-4 left-4 p-2.5 chamfer-cut-sm border lcc-card transition-all active:scale-95 z-20"
+            :title="isDark ? 'تم روشن استودیویی' : 'تم کربن تیره'">
+        <template x-if="isDark">
+            <svg class="w-4 h-4 text-[#E6864C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        </template>
+        <template x-if="!isDark">
+            <svg class="w-4 h-4 text-[#9D8FF2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </template>
+    </button>
+
+    <!-- پنل اصلی ورود -->
+    <div class="w-full max-w-md chamfer-stage lcc-panel p-7 sm:p-8 relative overflow-hidden">
+
+        <!-- نشانگرهای دقیق گوشه ویزور -->
+        <div class="pointer-events-none absolute inset-3 opacity-40">
+            <span class="absolute top-0 right-0 w-3.5 h-3.5 border-t-2 border-r-2 border-[#B5A8F5]"></span>
+            <span class="absolute top-0 left-0 w-3.5 h-3.5 border-t-2 border-l-2 border-[#B5A8F5]"></span>
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-2 border-r-2 border-[#8CE0BD]"></span>
+            <span class="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-2 border-l-2 border-[#8CE0BD]"></span>
+        </div>
+
+        <!-- هدر و لوگو -->
+        <div class="text-center mb-7 relative z-10">
+            <div class="inline-flex items-center justify-center w-14 h-14 chamfer-cut mb-4"
+                 :class="isDark ? 'bg-[#B5A8F5] text-[#14151A]' : 'bg-[#17181D] text-[#B5A8F5]'">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h1 class="text-xl font-extrabold tracking-tight mb-1">سامانه مرکزی نظارت تصویری</h1>
+            <p class="text-[11px] font-mono" style="color: var(--lcc-muted);">
+                LCC SURVEILLANCE COMMAND • AUTH GATE
+            </p>
+        </div>
+
+        <!-- پیام خطا -->
+        <div x-show="errorMsg" x-cloak class="mb-5 p-3 chamfer-cut-sm bg-rose-500/12 border border-rose-500/35 text-rose-500 text-xs font-bold flex items-center gap-2 relative z-10">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+            </svg>
+            <span x-text="errorMsg"></span>
+        </div>
+
+        <!-- فرم ورود -->
+        <form @submit.prevent="doLogin()" class="space-y-4 relative z-10">
+            <div>
+                <label class="block text-xs font-bold mb-1.5" style="color: var(--lcc-muted);">نام کاربری</label>
+                <input type="text" x-model="username" required
+                       class="w-full px-4 py-2.5 chamfer-cut-sm border text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#B5A8F5] transition-all text-left dir-ltr"
+                       style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card); color: var(--lcc-text);"
+                       placeholder="admin">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold mb-1.5" style="color: var(--lcc-muted);">کلمه عبور</label>
+                <div class="relative">
+                    <input :type="showPassword ? 'text' : 'password'" x-model="password" required
+                           class="w-full pl-10 pr-4 py-2.5 chamfer-cut-sm border text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#B5A8F5] transition-all text-left dir-ltr"
+                           style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card); color: var(--lcc-text);"
+                           placeholder="••••••••">
+                    <button type="button" @click="showPassword = !showPassword"
+                            class="absolute left-3 top-2.5 opacity-60 hover:opacity-100 transition-opacity"
+                            :title="showPassword ? 'مخفی کردن رمز' : 'نمایش رمز'">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" :disabled="loading"
+                    class="w-full mt-5 py-2.5 px-4 chamfer-cut-sm text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
+                    :class="isDark ? 'bg-[#B5A8F5] text-[#14151A] hover:brightness-105' : 'bg-[#17181D] text-white hover:opacity-90'">
+                <span x-show="!loading">ورود به پنل مانیتورینگ</span>
+                <span x-show="loading" class="flex items-center gap-2">
+                    <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    در حال احراز هویت...
+                </span>
+            </button>
+        </form>
+
+        <div class="mt-7 pt-4 border-t flex items-center justify-between text-[11px] relative z-10"
+             style="border-color: var(--lcc-border); color: var(--lcc-muted);">
+            <span>سیستم پایش بیومتریک لبه</span>
+            <span class="font-mono font-bold" style="color: var(--lcc-lavender);">LCC v5.0</span>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

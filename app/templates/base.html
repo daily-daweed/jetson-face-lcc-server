@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سامانه مانیتورینگ هوشمند LCC{% endblock %}</title>
+    
+    <!-- Theme Pre-Initialization to prevent flash of wrong theme -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('lcc_theme') || 'dark';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
+    <!-- Offline Local Vendor Assets (100% Air-gapped Ready) -->
+    <script src="/static/vendor/tailwind.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Tahoma', 'Segoe UI', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script defer src="/static/vendor/alpine.min.js"></script>
+    <script src="/static/vendor/chart.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', Tahoma, Segoe UI, -apple-system, sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        
+        /* Dark mode theme */
+        html.dark body {
+            background-color: #060911;
+            color: #f8fafc;
+        }
+        
+        /* Light mode theme */
+        html:not(.dark) body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Custom Industrial Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        html.dark ::-webkit-scrollbar-track {
+            background: #060911;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        html.dark ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        html:not(.dark) ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        html:not(.dark) ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.97); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Enterprise UI & Modern Surfaces (Linear/Verkada Aesthetic) */
+        html.dark {
+            background-color: #090D16;
+            color: #F1F5F9;
+        }
+        html:not(.dark) {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+
+        html.dark .glass-panel, html.dark .enterprise-panel {
+            background: rgba(13, 19, 34, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+        }
+        html:not(.dark) .glass-panel, html:not(.dark) .enterprise-panel {
+            background: #FFFFFF;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        html.dark .glass-card, html.dark .enterprise-card {
+            background: #0E1628;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        html:not(.dark) .glass-card, html:not(.dark) .enterprise-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Subtle Technical Grid Background */
+        .ambient-mesh {
+            background-color: #090D16;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        html:not(.dark) .ambient-mesh {
+            background-color: #F8FAFC;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Video Crosshair / HUD Overlay */
+        .hud-crosshair {
+            background-image: 
+                radial-gradient(circle at center, transparent 96%, rgba(14, 165, 233, 0.2) 100%),
+                linear-gradient(to right, transparent 49.5%, rgba(14, 165, 233, 0.15) 50%, transparent 50.5%),
+                linear-gradient(to bottom, transparent 49.5%, rgba(14, 165, 233, 0.15) 50%, transparent 50.5%);
+        }
+
+        /* Rigid Transit Event Photo Slot (Non-overflowing fixed frame) */
+        .event-photo-slot {
+            width: 58px !important;
+            min-width: 58px !important;
+            max-width: 58px !important;
+            height: 66px !important;
+            min-height: 66px !important;
+            max-height: 66px !important;
+            border-radius: 10px;
+            overflow: hidden !important;
+            position: relative;
+            flex-shrink: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #020617;
+        }
+
+        .event-photo-slot img {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: contain !important;
+            background-color: #020617 !important;
+            display: block !important;
+        }
+
+        /* Alpine x-cloak: hide elements until Alpine.js initializes */
+        [x-cloak] { display: none !important; }
+
+        /* Ubuntu dock transition */
+        .dock-item-label {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+    {% block content %}{% endblock %}
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

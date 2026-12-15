@@ -1,0 +1,591 @@
+{% extends "base.html" %}
+
+{% block title %}ثبت پرسنل جدید و همگام‌سازی بیومتریک | LCC Enrollment{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ==========================================================================
+       LCC Tactical-Modern Design System (Synced with Dashboard & Persons)
+       ========================================================================== */
+    :root {
+        --lcc-bg: #ECECEE;
+        --lcc-surface: #F7F7F9;
+        --lcc-card: #FFFFFF;
+        --lcc-card-hover: #F2F3F6;
+        --lcc-border: rgba(17, 24, 39, 0.085);
+        --lcc-border-strong: rgba(17, 24, 39, 0.16);
+        --lcc-text: #15161A;
+        --lcc-muted: #68707D;
+        --lcc-lavender: #9D8FF2;
+        --lcc-lavender-soft: rgba(157, 143, 242, 0.14);
+        --lcc-mint: #10B981;
+        --lcc-mint-pastel: #B7E8D4;
+        --lcc-coral: #E6864C;
+        --lcc-ink: #17181D;
+    }
+
+    html.dark {
+        --lcc-bg: #0B0C0F;
+        --lcc-surface: #121419;
+        --lcc-card: #171A21;
+        --lcc-card-hover: #1D212A;
+        --lcc-border: rgba(255, 255, 255, 0.075);
+        --lcc-border-strong: rgba(255, 255, 255, 0.14);
+        --lcc-text: #F2F4F8;
+        --lcc-muted: #8E95A3;
+        --lcc-lavender: #B5A8F5;
+        --lcc-lavender-soft: rgba(181, 168, 245, 0.14);
+        --lcc-mint: #6EE7B7;
+        --lcc-mint-pastel: #8CE0BD;
+        --lcc-coral: #E6864C;
+        --lcc-ink: #F2F4F8;
+    }
+
+    .lcc-canvas {
+        background-color: var(--lcc-bg);
+        color: var(--lcc-text);
+        background-image: radial-gradient(rgba(128, 136, 150, 0.11) 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
+
+    .lcc-panel {
+        background-color: var(--lcc-surface);
+        border: 1px solid var(--lcc-border);
+        box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.14);
+    }
+
+    html.dark .lcc-panel {
+        box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .lcc-card {
+        background-color: var(--lcc-card);
+        border: 1px solid var(--lcc-border);
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .lcc-card:hover {
+        background-color: var(--lcc-card-hover);
+        border-color: var(--lcc-border-strong);
+    }
+
+    .chamfer-box { border-radius: 18px 6px 18px 6px; }
+    .chamfer-stage { border-radius: 24px 8px 24px 8px; }
+    .chamfer-card { border-radius: 16px 5px 16px 5px; }
+
+    .chamfer-cut {
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    .chamfer-cut-sm {
+        clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    }
+
+    .hatch-subtle {
+        background-image: repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 6px,
+            rgba(181, 168, 245, 0.06) 6px,
+            rgba(181, 168, 245, 0.06) 10px
+        );
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col lcc-canvas relative transition-colors duration-300 select-none"
+     x-data="personEnrollApp()"
+     x-init="initApp()">
+
+    <!-- هدر فرماندهی -->
+    <header class="h-16 px-4 flex items-center justify-between shrink-0 z-30 mx-3 mt-2.5 chamfer-box lcc-panel hatch-subtle">
+        <div class="flex items-center gap-3">
+            <a href="/dashboard" class="p-2 chamfer-cut-sm border transition-colors flex items-center justify-center lcc-card"
+               title="بازگشت به مرکز مانیتورینگ">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 chamfer-cut-sm flex items-center justify-center shrink-0"
+                     :class="isDark ? 'bg-[#8CE0BD]/20 text-[#8CE0BD] border border-[#8CE0BD]/30' : 'bg-[#17181D] text-[#B7E8D4]'">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-sm font-extrabold tracking-tight">
+                        ثبت پرسنل جدید و استخراج ویژگی بیومتریک
+                    </h1>
+                    <span class="text-[10px] font-mono font-semibold" style="color: var(--lcc-muted);">
+                        FAISS DYNAMIC EMBEDDING ENROLLMENT
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 chamfer-cut-sm border lcc-card text-right" dir="rtl">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span class="text-[11px] font-bold" x-text="currentUser.full_name || currentUser.username || 'کاربر سامانه'"></span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#B5A8F5]/15" style="color: var(--lcc-lavender);" x-text="roleLabel(currentUser.role)"></span>
+            </div>
+
+            <a href="/persons" class="px-3.5 py-1.5 chamfer-cut-sm border text-xs font-bold transition-all flex items-center gap-1.5 lcc-card">
+                <svg class="w-4 h-4" style="color: var(--lcc-lavender);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                <span>فهرست پرسنل گالری</span>
+            </a>
+
+            <!-- سوئیچ تم -->
+            <button @click="toggleTheme()"
+                    class="p-2 chamfer-cut-sm border transition-all lcc-card"
+                    :title="isDark ? 'تم روشن استودیویی' : 'تم کربن تیره'">
+                <template x-if="isDark">
+                    <svg class="w-4 h-4 text-[#E6864C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </template>
+                <template x-if="!isDark">
+                    <svg class="w-4 h-4 text-[#9D8FF2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </template>
+            </button>
+        </div>
+    </header>
+
+    <!-- بدنه اصلی فرم -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 z-10 flex flex-col justify-center">
+        <div class="chamfer-stage lcc-panel p-6 transition-all duration-300">
+
+            <form @submit.prevent="submitEnrollment" class="space-y-6">
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+
+                    <!-- ستون راست: انتخاب تصویر (فایل یا کراپ تردد) -->
+                    <div class="md:col-span-5 flex flex-col items-center">
+                        <label class="block text-xs font-bold mb-2 w-full text-right" style="color: var(--lcc-muted);">
+                            تصویر چهره جهت استخراج بردار ویژگی (ArcFace 512-D)
+                        </label>
+
+                        <!-- محفظه پیش‌نمایش تصویر با گوشه‌های ویزور -->
+                        <div class="w-56 h-64 chamfer-card border-2 relative overflow-hidden flex flex-col items-center justify-center group transition-all"
+                             style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card);">
+
+                            <template x-if="previewUrl">
+                                <img :src="previewUrl" class="w-full h-full object-cover">
+                            </template>
+
+                            <template x-if="!previewUrl">
+                                <div class="flex flex-col items-center justify-center p-4 text-center gap-2" style="color: var(--lcc-muted);">
+                                    <svg class="w-12 h-12 opacity-40" style="color: var(--lcc-lavender);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span class="text-xs font-bold">تصویری انتخاب نشده است</span>
+                                    <span class="text-[10px] opacity-75">یک فایل عکس آپلود کنید یا از تردد زنده انتخاب نمایید</span>
+                                </div>
+                            </template>
+
+                            <!-- نشانگرهای گوشه ویزور -->
+                            <div class="pointer-events-none absolute inset-2.5 opacity-55">
+                                <span class="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#B5A8F5]"></span>
+                                <span class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#B5A8F5]"></span>
+                                <span class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#8CE0BD]"></span>
+                                <span class="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#8CE0BD]"></span>
+                            </div>
+
+                            <!-- نشان مبدا تصویر -->
+                            <template x-if="sourceType === 'TRANSIT_CROP'">
+                                <div class="absolute top-2 inset-x-2 px-2.5 py-1 chamfer-cut-sm bg-[#0E1015]/88 backdrop-blur-md border border-[#E6864C]/50 text-[#E6864C] text-[10px] font-mono font-bold flex items-center justify-between">
+                                    <span>کراپ ثبت‌شده از تردد</span>
+                                    <span class="text-[8px] bg-[#E6864C]/20 px-1.5 py-0.5 rounded">EDGE</span>
+                                </div>
+                            </template>
+
+                            <template x-if="sourceType === 'FILE_UPLOAD'">
+                                <div class="absolute top-2 inset-x-2 px-2.5 py-1 chamfer-cut-sm bg-[#0E1015]/88 backdrop-blur-md border border-[#B5A8F5]/50 text-[#B5A8F5] text-[10px] font-mono font-bold flex items-center justify-between">
+                                    <span>فایل رسمی آپلودی</span>
+                                    <span class="text-[8px] bg-[#B5A8F5]/20 px-1.5 py-0.5 rounded">OFFICIAL</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- دکمه‌های انتخاب منبع -->
+                        <div class="mt-4 w-full max-w-[14rem] flex items-center gap-2">
+                            <label class="flex-1 px-3 py-2 chamfer-cut-sm text-xs font-bold border cursor-pointer text-center transition-all flex items-center justify-center gap-1.5 active:scale-95 lcc-card">
+                                <svg class="w-4 h-4" style="color: var(--lcc-lavender);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span>انتخاب فایل عکس</span>
+                                <input type="file" accept="image/*" class="hidden" @change="handleFileSelect">
+                            </label>
+
+                            <template x-if="sourceType === 'TRANSIT_CROP'">
+                                <button type="button" @click="clearTransitSource"
+                                        class="px-3 py-2 chamfer-cut-sm text-xs font-bold border transition-colors bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border-rose-500/30"
+                                        title="حذف کراپ تردد و انتخاب فایل">
+                                    ✕
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ستون چپ: مشخصات فردی و لیست مراقبت -->
+                    <div class="md:col-span-7 space-y-4 text-right">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold mb-1">
+                                    نام و نام خانوادگی <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" x-model="form.full_name" required
+                                       class="w-full px-3.5 py-2.5 chamfer-cut-sm border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#B5A8F5] transition-all"
+                                       style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card); color: var(--lcc-text);"
+                                       placeholder="مثال: مهندس سهراب سپهری">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-xs font-bold">
+                                        کد یکتای پرسنلی
+                                    </label>
+                                    <span class="text-[10px] font-mono flex items-center gap-1 font-bold" style="color: var(--lcc-coral);">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                        تولید خودکار جتسون
+                                    </span>
+                                </div>
+                                <div class="relative">
+                                    <input type="text" x-model="form.person_code" readonly required
+                                           class="w-full px-3.5 py-2.5 chamfer-cut-sm border text-xs font-mono font-black focus:outline-none transition-all dir-ltr text-right cursor-not-allowed select-all text-emerald-500"
+                                           style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card);">
+                                    <div class="absolute left-3 top-2.5 flex items-center pointer-events-none" style="color: var(--lcc-muted);">
+                                        <span class="text-[10px] font-mono opacity-65">EDGE-SYNC ID</span>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] mt-1" style="color: var(--lcc-muted);">این شناسه برای تطابق بردار در FAISS جتسون به صورت خودکار تخصیص می‌یابد.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold mb-1">بخش سازمانی / دپارتمان</label>
+                                <input type="text" x-model="form.department"
+                                       class="w-full px-3.5 py-2.5 chamfer-cut-sm border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#B5A8F5] transition-all"
+                                       style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card); color: var(--lcc-text);"
+                                       placeholder="فناوری اطلاعات / حراست">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1">سمت شغلی</label>
+                                <input type="text" x-model="form.job_title"
+                                       class="w-full px-3.5 py-2.5 chamfer-cut-sm border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#B5A8F5] transition-all"
+                                       style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card); color: var(--lcc-text);"
+                                       placeholder="مدیر پروژه">
+                            </div>
+                        </div>
+
+                        <!-- انتخاب لیست مراقبت -->
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5">
+                                سطح دسترسی و لیست مراقبت (Watchlist Category) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+
+                                <button type="button" @click="form.watchlist_code = 'WHITELIST'"
+                                        class="p-2.5 chamfer-card border text-xs font-bold transition-all text-center flex flex-col items-center gap-1"
+                                        :class="form.watchlist_code === 'WHITELIST' ? 'bg-emerald-500/18 border-emerald-500 text-emerald-500' : 'lcc-card'">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    <span>پرسنل مجاز</span>
+                                    <span class="text-[9px] font-mono opacity-60">WHITELIST</span>
+                                </button>
+
+                                <button type="button" @click="form.watchlist_code = 'VIP'"
+                                        class="p-2.5 chamfer-card border text-xs font-bold transition-all text-center flex flex-col items-center gap-1"
+                                        :class="form.watchlist_code === 'VIP' ? 'bg-[#B5A8F5]/20 border-[#B5A8F5] text-[#9D8FF2]' : 'lcc-card'">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#B5A8F5]"></span>
+                                    <span>میهمان VIP</span>
+                                    <span class="text-[9px] font-mono opacity-60">VIP</span>
+                                </button>
+
+                                <button type="button" @click="form.watchlist_code = 'WATCHLIST'"
+                                        class="p-2.5 chamfer-card border text-xs font-bold transition-all text-center flex flex-col items-center gap-1"
+                                        :class="form.watchlist_code === 'WATCHLIST' ? 'bg-[#E6864C]/20 border-[#E6864C] text-[#E6864C]' : 'lcc-card'">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#E6864C]"></span>
+                                    <span>تحت نظر</span>
+                                    <span class="text-[9px] font-mono opacity-60">WATCHLIST</span>
+                                </button>
+
+                                <button type="button" @click="form.watchlist_code = 'BLACKLIST'"
+                                        class="p-2.5 chamfer-card border text-xs font-bold transition-all text-center flex flex-col items-center gap-1"
+                                        :class="form.watchlist_code === 'BLACKLIST' ? 'bg-rose-500/20 border-rose-500 text-rose-500' : 'lcc-card'">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span>لیست سیاه</span>
+                                    <span class="text-[9px] font-mono opacity-60">BLACKLIST</span>
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">یادداشت و هشدارهای امنیتی</label>
+                            <textarea x-model="form.notes" rows="2"
+                                      class="w-full px-3.5 py-2 chamfer-cut-sm border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#B5A8F5] transition-all"
+                                      style="border-color: var(--lcc-border-strong); background-color: var(--lcc-card); color: var(--lcc-text);"
+                                      placeholder="توضیحات اختیاری درباره مجوزها یا محدودیت‌های تردد..."></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- وضعیت زنده تطابق مدل و اتصال جتسون (پاورقی داینامیک) -->
+                <div class="p-3.5 chamfer-card border flex flex-wrap items-center justify-between gap-3 text-xs transition-colors"
+                     :class="{
+                         'border-emerald-500/35 bg-emerald-500/8': modelStatus.edge_status === 'ONLINE',
+                         'border-amber-500/35 bg-amber-500/8': modelStatus.edge_status === 'EDGE_OFFLINE',
+                         'border-rose-500/45 bg-rose-500/10': modelStatus.edge_status === 'MODEL_MISMATCH' || modelStatus.edge_status === 'MISMATCH_OFFLINE' || modelStatus.edge_status === 'LOADING'
+                     }"
+                     style="border-color: var(--lcc-border-strong);">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0"
+                              :class="{
+                                  'bg-emerald-500 animate-pulse': modelStatus.edge_status === 'ONLINE',
+                                  'bg-amber-400': modelStatus.edge_status === 'EDGE_OFFLINE',
+                                  'bg-rose-500 animate-pulse': modelStatus.edge_status === 'MODEL_MISMATCH' || modelStatus.edge_status === 'MISMATCH_OFFLINE',
+                                  'bg-slate-400': modelStatus.edge_status === 'LOADING'
+                              }"></span>
+                        <span style="color: var(--lcc-muted);">موتور استخراج بیومتریک:</span>
+                        <strong class="font-mono" style="color: var(--lcc-lavender);"
+                                x-text="modelStatus.detection_model ? `${modelStatus.detection_model} + ${modelStatus.recognition_model} (${modelStatus.embedding_dim || 512}-D)` : 'در حال استعلام از سرور...'"></strong>
+                        <template x-if="modelStatus.edge_connected && modelStatus.deepstream_fps > 0">
+                            <span class="px-2 py-0.5 chamfer-cut-sm text-[10px] font-mono bg-emerald-500/15 text-emerald-400"
+                                  x-text="`${modelStatus.deepstream_fps} FPS • ${modelStatus.gpu_temp}°C`"></span>
+                        </template>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold"
+                              :class="{
+                                  'text-emerald-400': modelStatus.edge_status === 'ONLINE',
+                                  'text-amber-400': modelStatus.edge_status === 'EDGE_OFFLINE',
+                                  'text-rose-400': modelStatus.edge_status === 'MODEL_MISMATCH' || modelStatus.edge_status === 'MISMATCH_OFFLINE',
+                                  'text-slate-400': modelStatus.edge_status === 'LOADING'
+                              }"
+                              x-text="modelStatus.status_label || 'در حال بررسی وضعیت اتصال جتسون...'"></span>
+                        <span class="text-[9px] font-mono px-2 py-0.5 chamfer-cut-sm border"
+                              :class="modelStatus.edge_connected ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-amber-500/40 text-amber-300 bg-amber-500/10'"
+                              x-text="modelStatus.edge_connected ? (modelStatus.edge_is_local ? 'JETSON LOCAL' : 'JETSON ONLINE') : 'JETSON OFFLINE'"></span>
+                    </div>
+                </div>
+
+                <!-- دکمه‌های اکشن -->
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <a href="/persons" class="px-5 py-2.5 chamfer-cut-sm border text-xs font-bold transition-colors lcc-card">
+                        انصراف
+                    </a>
+
+                    <button type="submit" :disabled="loading"
+                            class="px-7 py-2.5 chamfer-cut-sm text-xs font-extrabold transition-all duration-200 flex items-center gap-2 active:scale-95 disabled:opacity-50"
+                            :class="isDark ? 'bg-[#B5A8F5] text-[#14151A] hover:brightness-105' : 'bg-[#17181D] text-white hover:opacity-90'">
+                        <template x-if="loading">
+                            <span class="inline-block w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin"></span>
+                        </template>
+                        <span x-text="loading ? 'در حال استخراج بردار و ثبت هویت...' : (modelStatus.edge_connected ? 'تایید و ثبت پرسنل + همگام‌سازی فوری با جتسون' : 'تایید و ثبت پرسنل در سرور (نود لبه آفلاین)')"></span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- مودال پیام موفقیت -->
+    <div x-show="successModal" x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="max-w-md w-full chamfer-stage lcc-panel p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 mx-auto chamfer-cut-sm bg-[#B7E8D4] text-[#14221C] flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-base font-extrabold">ثبت هویت با موفقیت انجام شد!</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--lcc-muted);" x-text="successMessage"></p>
+            <div class="pt-2 flex items-center justify-center gap-3">
+                <a href="/persons"
+                   class="px-5 py-2 chamfer-cut-sm text-xs font-extrabold transition-all"
+                   :class="isDark ? 'bg-[#B5A8F5] text-[#14151A]' : 'bg-[#17181D] text-white'">
+                    مشاهده لیست پرسنل
+                </a>
+                <a href="/dashboard" class="px-4 py-2 chamfer-cut-sm border text-xs font-bold transition-all lcc-card">
+                    بازگشت به مانیتورینگ
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function personEnrollApp() {
+    const rawPrefill = '{{ prefill_snapshot or "" }}';
+    const initialPreview = !rawPrefill
+        ? ''
+        : (rawPrefill.startsWith('/') || rawPrefill.startsWith('http') ? rawPrefill : '/storage/' + rawPrefill);
+
+    return {
+        isDark: true,
+        loading: false,
+        currentUser: { full_name: '', username: '', role: 'VIEWER' },
+        sourceType: '{{ "TRANSIT_CROP" if prefill_snapshot else "NONE" }}',
+        previewUrl: initialPreview,
+        transitSnapshotPath: rawPrefill,
+        selectedFile: null,
+
+        modelStatus: {
+            detection_model: '',
+            recognition_model: '',
+            embedding_dim: 512,
+            edge_connected: false,
+            edge_status: 'LOADING',
+            edge_is_local: true,
+            deepstream_fps: 0,
+            gpu_temp: 0,
+            parity_ok: true,
+            status_label: 'در حال بررسی وضعیت مدل و اتصال به جتسون...'
+        },
+
+        form: {
+            full_name: '{{ prefill_name or "" }}',
+            person_code: '',
+            department: '',
+            job_title: '',
+            phone: '',
+            watchlist_code: 'WHITELIST',
+            notes: ''
+        },
+
+        successModal: false,
+        successMessage: '',
+
+        roleLabel(role) {
+            const r = (role || 'VIEWER').toUpperCase();
+            if (r === 'ADMIN') return 'مدیر کل سیستم';
+            if (r === 'SUPERVISOR') return 'سرپرست';
+            if (r === 'OPERATOR') return 'اپراتور';
+            if (r === 'VIEWER') return 'فقط مشاهده';
+            return r;
+        },
+
+        async loadModelStatus() {
+            try {
+                const res = await fetch('/api/v1/persons/model-status');
+                if (res.ok) {
+                    const st = await res.json();
+                    this.modelStatus = { ...this.modelStatus, ...st };
+                }
+            } catch (e) {
+                this.modelStatus.edge_connected = false;
+                this.modelStatus.edge_status = 'EDGE_OFFLINE';
+                this.modelStatus.status_label = 'خطا در استعلام وضعیت مدل و نود لبه';
+            }
+        },
+
+        async initApp() {
+            const savedTheme = localStorage.getItem('lcc_theme');
+            if (savedTheme) {
+                this.isDark = (savedTheme === 'dark');
+            } else {
+                this.isDark = document.documentElement.classList.contains('dark');
+            }
+
+            try {
+                const meRes = await fetch('/api/v1/auth/me');
+                if (meRes.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+                if (meRes.ok) {
+                    this.currentUser = await meRes.json();
+                    localStorage.setItem('lcc_user', JSON.stringify(this.currentUser));
+                }
+            } catch (e) {}
+
+            this.loadModelStatus();
+            setInterval(() => this.loadModelStatus(), 10000);
+
+            fetch('/api/v1/persons/next-code')
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.next_code) {
+                        this.form.person_code = data.next_code;
+                    }
+                })
+                .catch(err => {
+                    console.warn("Could not fetch next code:", err);
+                    this.form.person_code = 'PRS-' + Math.floor(1000 + Math.random() * 9000);
+                });
+        },
+
+        toggleTheme() {
+            this.isDark = !this.isDark;
+            if (this.isDark) {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('lcc_theme', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('lcc_theme', 'light');
+            }
+        },
+
+        handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                this.selectedFile = file;
+                this.sourceType = 'FILE_UPLOAD';
+                this.transitSnapshotPath = '';
+                this.previewUrl = URL.createObjectURL(file);
+            }
+        },
+
+        clearTransitSource() {
+            this.sourceType = 'NONE';
+            this.previewUrl = '';
+            this.transitSnapshotPath = '';
+            this.selectedFile = null;
+        },
+
+        async submitEnrollment() {
+            if (!this.selectedFile && !this.transitSnapshotPath) {
+                alert('لطفاً یک تصویر پرسنلی انتخاب کنید.');
+                return;
+            }
+
+            this.loading = true;
+            try {
+                const fd = new FormData();
+                fd.append('full_name', this.form.full_name);
+                fd.append('person_code', this.form.person_code);
+                fd.append('department', this.form.department || '');
+                fd.append('job_title', this.form.job_title || '');
+                fd.append('phone', this.form.phone || '');
+                fd.append('watchlist_code', this.form.watchlist_code);
+                fd.append('notes', this.form.notes || '');
+
+                if (this.selectedFile) {
+                    fd.append('file', this.selectedFile);
+                } else if (this.transitSnapshotPath) {
+                    fd.append('snapshot_path', this.transitSnapshotPath);
+                }
+
+                const res = await fetch('/api/v1/persons/enroll', {
+                    method: 'POST',
+                    body: fd
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.detail || 'خطا در ثبت پرسنل');
+                }
+
+                const syncedLive = Boolean(data?.person?.edge_sync?.synced);
+                this.successMessage = syncedLive
+                    ? `بردار ۵۱۲ بعدی برای «${this.form.full_name}» با موفقیت استخراج، در سرور ثبت و هم‌زمان به ایندکس FAISS جتسون تزریق شد.`
+                    : `بردار ۵۱۲ بعدی برای «${this.form.full_name}» با موفقیت در دیتابیس سرور ثبت شد (نود جتسون آفلاین بود یا همگام‌سازی فوری انجام نشد).`;
+                this.successModal = true;
+            } catch (err) {
+                alert('خطا: ' + err.message);
+            } finally {
+                this.loading = false;
+            }
+        }
+    };
+}
+</script>
+{% endblock %}
