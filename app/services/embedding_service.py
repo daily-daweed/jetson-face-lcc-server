@@ -118,6 +118,9 @@ class EmbeddingService:
 
         candidates = [
             Path(spec) if Path(spec).is_absolute() else None,
+            _APP_BASE_DIR / clean_rel,
+            _APP_BASE_DIR / "models" / sub / name_only,
+            _APP_BASE_DIR / "models" / name_only,
             JETSON_DIR / clean_rel,
             FACE_TRACKING_DIR / clean_rel,
             JETSON_DIR / "models" / sub / name_only,
