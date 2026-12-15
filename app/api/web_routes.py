@@ -1,4 +1,5 @@
 from datetime import datetime, timezone, timedelta
+import os
 from pathlib import Path
 from typing import Optional, List
 from fastapi import APIRouter, Request, Depends, HTTPException, Body
@@ -30,7 +31,8 @@ async def index_redirect(request: Request):
 
 @router.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse(request=request, name="login.html", context={})
+    demo_mode = os.getenv("LCC_DEMO_MODE", "true").lower() in ("1", "true", "yes")
+    return templates.TemplateResponse(request=request, name="login.html", context={"demo_mode": demo_mode})
 
 
 @router.get("/dashboard", response_class=HTMLResponse)

@@ -218,6 +218,23 @@
                     در حال احراز هویت...
                 </span>
             </button>
+
+            {% if demo_mode %}
+            <div class="mt-4 p-3 chamfer-cut-sm border text-[11px] flex items-center justify-between gap-2"
+                 style="border-color: rgba(181, 168, 245, 0.35); background-color: rgba(181, 168, 245, 0.08); color: var(--lcc-text);">
+                <div class="space-y-0.5">
+                    <div class="font-bold" style="color: var(--lcc-lavender);">حساب پیش‌فرض دمو / داکر</div>
+                    <div class="font-mono text-[10px]" style="color: var(--lcc-muted);">
+                        User: <strong style="color: var(--lcc-text);">admin</strong> &nbsp;|&nbsp; Pass: <strong style="color: var(--lcc-text);">admin123</strong>
+                    </div>
+                </div>
+                <button type="button" @click="username='admin'; password='admin123'; doLogin()"
+                        class="px-2.5 py-1.5 chamfer-cut-sm text-[11px] font-bold shrink-0 transition-all hover:brightness-110"
+                        style="background-color: var(--lcc-lavender); color: #14151A;">
+                    ورود سریع
+                </button>
+            </div>
+            {% endif %}
         </form>
 
         <div class="mt-7 pt-4 border-t flex items-center justify-between text-[11px] relative z-10"
