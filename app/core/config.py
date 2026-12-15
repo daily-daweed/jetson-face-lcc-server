@@ -5,7 +5,7 @@ from pathlib import Path
 # Root directories
 APP_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = APP_DIR.parent
-STORAGE_DIR = BASE_DIR / "storage"
+STORAGE_DIR = Path(os.getenv("LCC_STORAGE_DIR", str(BASE_DIR / "storage")))
 SNAPS_DIR = STORAGE_DIR / "snaps"
 GALLERY_DIR = STORAGE_DIR / "gallery"
 EXPORTS_DIR = STORAGE_DIR / "exports"

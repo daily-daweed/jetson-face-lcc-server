@@ -153,6 +153,7 @@ python3 simulate_traffic.py
 | **DeepStream Face Pipeline** | هسته پردازش لبه C++17 / DeepStream / CUDA / TensorRT / FAISS / Gateway | [daily-daweed/jetson-deepstream-face-pipeline](https://github.com/daily-daweed/jetson-deepstream-face-pipeline) |
 | **RL Golden-Shot Selector** | آموزش عامل Masked-PPO، رگرسور کیفیت و اکسپورت هدر C++17 | [daily-daweed/deepstream-rl-frame-selector](https://github.com/daily-daweed/deepstream-rl-frame-selector) |
 | **شبیه‌ساز دوربین مجازی RTSP** | استریم چنددوربینه MediaMTX + FFmpeg برای تست پایپ‌لاین | [daily-daweed/virtual-rtsp-cameras](https://github.com/daily-daweed/virtual-rtsp-cameras) |
+| **پکیج جامع داکر (All-in-One Suite)** | اجرای یکجای کل ۴ ماژول با Docker Compose + ساب‌ماژول‌ها | [daily-daweed/jetson-face-surveillance-suite](https://github.com/daily-daweed/jetson-face-surveillance-suite) |
 
 ---
 
