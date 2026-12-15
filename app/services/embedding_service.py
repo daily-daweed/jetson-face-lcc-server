@@ -249,6 +249,9 @@ class EmbeddingService:
         self._watched_mtimes = self._current_mtimes()
         self._last_reload_check = time.time()
 
+        if not HAS_GALLERY_UTILS or FastRetinaFace is None or FastArcFace is None:
+            return
+
         logger.info("🧠 [EmbeddingService] Initializing models with exact Jetson core & gallery parity:")
         logger.info(f"   Detection:   {self.retinaface_model_path}")
         logger.info(f"   Recognition: {self.arcface_model_path}")
@@ -262,6 +265,8 @@ class EmbeddingService:
 
     def _maybe_reload_models(self):
         """بررسی دوره‌ای تغییرات config.json یا face_model.info جهت همگام‌سازی بدون نیاز به ری‌استارت"""
+        if not HAS_GALLERY_UTILS or FastRetinaFace is None or FastArcFace is None:
+            return
         now = time.time()
         if now - self._last_reload_check < 5.0 and self.detector is not None and self.recognizer is not None:
             return
