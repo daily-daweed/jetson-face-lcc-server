@@ -152,7 +152,7 @@ This repository is part of an end-to-end modular edge surveillance platform:
 | **Jetson Face LCC Server** *(this repo)* | FastAPI dashboard, WebSockets, TCP ingest, FAISS clustering & reporting | Active |
 | **DeepStream Face Pipeline** | Edge C++17 / DeepStream / CUDA / TensorRT / FAISS / Spillover Gateway | [daily-daweed/jetson-deepstream-face-pipeline](https://github.com/daily-daweed/jetson-deepstream-face-pipeline) |
 | **RL Golden-Shot Selector** | Masked-PPO optimal-stopping & 2-shot fusion (`~3 µs/face` C++17 export) | [daily-daweed/deepstream-rl-frame-selector](https://github.com/daily-daweed/deepstream-rl-frame-selector) |
-| **Virtual RTSP Camera Streamer** | MediaMTX + FFmpeg multi-camera RTSP test harness | *Coming soon* |
+| **Virtual RTSP Camera Streamer** | MediaMTX + FFmpeg multi-camera RTSP test harness | [daily-daweed/virtual-rtsp-cameras](https://github.com/daily-daweed/virtual-rtsp-cameras) |
 
 ---
 
