@@ -170,7 +170,11 @@ class AlarmResponse(BaseModel):
 # API Endpoints
 # ==============================================================================
 @app.get("/")
-async def root():
+async def root(request: Request):
+    if "text/html" in request.headers.get("accept", ""):
+        token = extract_token_from_request(request)
+        target = "/dashboard" if await resolve_active_user(token) else "/login"
+        return RedirectResponse(url=target, status_code=status.HTTP_302_FOUND)
     return {
         "project": settings.PROJECT_NAME,
         "version": settings.VERSION,
